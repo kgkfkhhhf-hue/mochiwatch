@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="description" content="A shared space for watching videos, listening, and hanging out with your people." />
+  <title>MochiWatch — Watch together, anywhere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="landing-body">
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="/" class="brand" aria-label="MochiWatch home">
+        <span class="brand-logo" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-name">mochi<span>watch</span></span>
+      </a>
+      <nav class="nav-actions" aria-label="Main navigation">
+        <a href="#how-it-works" class="nav-link">How it works</a>
+        <a href="#public-rooms" class="nav-link">Discover rooms</a>
+        <a href="#create" class="btn btn-primary btn-sm nav-cta">Start a room <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container" id="create">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="status-dot"></span> YOUR PEOPLE. YOUR SCREEN. YOUR MOMENT.</div>
+        <h1>Good things are<br />better <span class="gradient-text">together.</span></h1>
+        <p class="hero-subtitle">Press play at the same time. Share the little reactions, the big laughs, and everything in between.</p>
+        <div class="hero-proof">
+          <div class="avatar-stack" aria-hidden="true"><span>✦</span><span>◒</span><span>⌁</span><span>+</span></div>
+          <span>No accounts. No fuss. Just send the invite.</span>
+        </div>
+      </div>
+
+      <section class="glass-card action-card" aria-label="Create or join a watch room">
+        <div class="card-topline"><span class="card-icon">◉</span><span>YOUR NEXT HANGOUT</span><span class="card-topline-line"></span></div>
+        <div class="form-group">
+          <label for="usernameInput">YOUR NAME</label>
+          <input type="text" id="usernameInput" class="input-field" placeholder="What should friends call you?" maxlength="24" autocomplete="nickname" />
+        </div>
+        <div class="action-tabs" role="tablist" aria-label="Room action">
+          <button type="button" class="tab-btn active" data-tab="create" role="tab" aria-selected="true">Create a room</button>
+          <button type="button" class="tab-btn" data-tab="join" role="tab" aria-selected="false">Join a room</button>
+        </div>
+
+        <form id="createRoomForm" class="tab-panel active">
+          <div class="form-group">
+            <label for="roomNameInput">GIVE IT A NAME <span class="muted">· OPTIONAL</span></label>
+            <input type="text" id="roomNameInput" class="input-field" placeholder="late night lounge" maxlength="40" />
+          </div>
+          <div class="settings-row">
+            <label class="toggle-label"><input type="checkbox" id="everyoneControlToggle" /><span class="toggle-ui"></span><span>Let everyone control playback</span></label>
+            <label class="toggle-label"><input type="checkbox" id="publicRoomToggle" /><span class="toggle-ui"></span><span>Show in public lobby</span></label>
+          </div>
+          <button type="submit" id="createRoomBtn" class="btn btn-primary btn-full"><span>Create your room</span><span class="btn-arrow">↗</span></button>
+        </form>
+
+        <form id="joinRoomForm" class="tab-panel">
+          <div class="form-group">
+            <label for="roomCodeInput">INVITE LINK OR ROOM CODE</label>
+            <input type="text" id="roomCodeInput" class="input-field" placeholder="Paste your friend's invite link…" maxlength="180" autocomplete="off" />
+          </div>
+          <button type="submit" id="joinRoomBtn" class="btn btn-primary btn-full"><span>Join the room</span><span class="btn-arrow">↗</span></button>
+        </form>
+        <div class="card-footnote"><span class="lock-icon">⌑</span> Private by default · Up to 20 people in a room</div>
+      </section>
+    </section>
+
+    <section class="feature-strip container" id="how-it-works">
+      <div class="feature-item"><span class="feature-number">01</span><div><h3>Make a space</h3><p>Your room is ready in a second.</p></div></div>
+      <div class="feature-item"><span class="feature-number">02</span><div><h3>Bring your people</h3><p>One link gets everyone in.</p></div></div>
+      <div class="feature-item"><span class="feature-number">03</span><div><h3>Find your next watch</h3><p>Search, queue, and press play.</p></div></div>
+    </section>
+
+    <section id="public-rooms" class="public-section container">
+      <div class="section-heading">
+        <div><div class="eyebrow"><span class="status-dot"></span> OUT IN THE OPEN</div><h2>Rooms to drop into<span class="heading-period">.</span></h2><p>Find a public watch party that’s already happening.</p></div>
+        <button id="refreshRoomsBtn" class="btn btn-quiet">↻ <span>Refresh</span></button>
+      </div>
+      <div id="publicRoomsGrid" class="rooms-grid"><div class="empty-box">Looking for open rooms…</div></div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <a href="/" class="brand footer-brand"><span class="brand-logo" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-name">mochi<span>watch</span></span></a>
+    <p>Built for shared tabs and long nights.</p>
+    <span class="made-by">MADE BY <strong>NEPHYX0</strong></span>
+  </footer>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "mochiwatch",
+  "version": "1.2.1",
+  "private": true,
+  "description": "A dark, responsive watch-party space for friends, by Nephyx0.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "check": "node --check server.js && node --check server/rooms.js && node --check server/socket.js && node --check server/video-search.js && node --check public/js/app.js && node --check public/js/player.js && node --check public/js/chat.js && node --check public/js/room.js"
+  },
+  "engines": {
+    "node": ">=22.0.0 <27.0.0"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "helmet": "^8.3.0",
+    "socket.io": "^4.8.4"
+  }
+}

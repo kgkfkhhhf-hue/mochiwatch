@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b10" />
+  <title>Watch Room — MochiWatch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="room-body">
+  <div id="joinModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-brand-mark">MW</div>
+      <div class="eyebrow">YOU’VE BEEN INVITED</div>
+      <h2>Come on in.</h2>
+      <p>Pick a name so everyone knows it’s you.</p>
+      <form id="modalJoinForm">
+        <input type="text" id="modalUsernameInput" class="input-field" placeholder="Your name" maxlength="24" required autocomplete="nickname" />
+        <button type="submit" class="btn btn-primary btn-full modal-submit">Enter the room <span class="btn-arrow">↗</span></button>
+      </form>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-card settings-card">
+      <div class="modal-header"><div><div class="eyebrow">PERSONALIZE YOUR SPACE</div><h3>Room settings</h3></div><button id="closeSettingsBtn" class="btn-icon" aria-label="Close">×</button></div>
+      <form id="roomSettingsForm">
+        <div class="form-group"><label for="editRoomNameInput">ROOM NAME</label><input type="text" id="editRoomNameInput" class="input-field" maxlength="40" required /></div>
+        <div class="form-group"><label for="editControlMode">WHO CAN CONTROL PLAYBACK?</label><select id="editControlMode" class="input-field"><option value="host-only">Only the host</option><option value="everyone">Everyone in the room</option></select></div>
+        <label class="toggle-label settings-toggle"><input type="checkbox" id="editIsPublic" /><span class="toggle-ui"></span><span>Show in the public lobby</span></label>
+        <button type="submit" class="btn btn-primary btn-full">Save changes <span class="btn-arrow">↗</span></button>
+      </form>
+    </div>
+  </div>
+
+  <header class="room-header">
+    <div class="room-header-left">
+      <a href="/" class="brand compact" title="MochiWatch home"><span class="brand-logo" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-name">mochi<span>watch</span></span></a>
+      <span class="header-divider"></span>
+      <div class="room-title-group"><h1 id="roomTitleDisplay">Loading room…</h1><div class="room-meta"><span class="live-pill"><span class="status-dot"></span> LIVE ROOM</span><span class="code-pill" id="roomCodeDisplay" title="Room code">--------</span></div></div>
+    </div>
+    <div class="room-header-actions">
+      <span class="user-count-pill"><span class="people-icon">◎</span><strong id="userCountDisplay">1</strong><span>here</span></span>
+      <span class="perm-pill" id="permBadge">HOST CONTROLS</span>
+      <button id="copyInviteBtn" class="btn btn-quiet btn-sm"><span aria-hidden="true">↗</span> Invite</button>
+      <button id="openSettingsBtn" class="btn btn-quiet btn-sm hidden" title="Room settings">⚙ <span>Settings</span></button>
+      <button id="leaveRoomBtn" class="btn btn-leave btn-sm">Leave <span aria-hidden="true">×</span></button>
+    </div>
+  </header>
+
+  <main class="room-workspace">
+    <section class="stage-column" aria-label="Shared video player">
+      <div class="stage-overline"><span>THE WATCH SPACE</span><span class="stage-overline-line"></span><span id="stageStatus">WAITING FOR THE FIRST PLAY</span></div>
+
+      <div class="video-search-shell">
+        <form id="addVideoForm" class="video-search-bar" autocomplete="off">
+          <span class="search-symbol" aria-hidden="true">⌕</span>
+          <input type="text" id="videoUrlInput" class="input-field" placeholder="Search YouTube by title, or paste a video link…" maxlength="500" autocomplete="off" aria-label="Search videos by title or paste a video URL" />
+          <kbd>ENTER</kbd>
+          <button type="submit" id="addVideoBtn" class="btn btn-primary search-submit"><span>Search</span><span aria-hidden="true">↗</span></button>
+        </form>
+        <div id="videoSearchResults" class="search-results hidden" role="region" aria-label="Video search results" aria-live="polite"></div>
+        <p class="search-hint"><span>↳</span> Search a title to browse videos, or paste a YouTube / MP4 / WebM link directly.</p>
+      </div>
+
+      <div class="player-wrapper" id="playerWrapper">
+        <div class="player-corner-label"><span class="player-live-dot"></span> NOW PLAYING</div>
+        <div id="playerEmptyState" class="player-overlay">
+          <div class="empty-player-art" aria-hidden="true"><span class="art-orbit orbit-a"></span><span class="art-orbit orbit-b"></span><span class="art-play">▶</span></div>
+          <h3>Pick something good.</h3><p>Search for a video above or drop in a link. Your room is ready.</p>
+        </div>
+        <div id="playerLoadingState" class="player-overlay hidden"><div class="spinner"></div><p>Getting everyone in sync…</p></div>
+        <div id="playerErrorState" class="player-overlay hidden"><div class="empty-player-art error-art"><span class="art-play">!</span></div><h3>Can’t play this one.</h3><p id="playerErrorMessage">This video may not allow embedding.</p></div>
+        <div id="ytPlayerContainer" class="media-slot hidden"><div id="ytPlayer"></div></div>
+        <video id="html5Player" class="media-slot hidden" playsinline preload="metadata"></video>
+        <div id="permissionShield" class="permission-shield hidden" title="Only the host can control playback"></div>
+      </div>
+
+      <div class="controls-bar" id="controlsBar">
+        <button id="playPauseBtn" class="control-btn play-control" title="Play / Pause" aria-label="Play or pause" disabled>▶</button>
+        <span id="currentTimeLabel" class="time-label">0:00</span>
+        <input type="range" id="seekSlider" class="seek-slider" min="0" max="100" step="0.1" value="0" disabled aria-label="Video position" />
+        <span id="durationLabel" class="time-label">0:00</span>
+        <div class="volume-group"><button id="muteBtn" class="control-btn" title="Mute / Unmute" aria-label="Mute or unmute">◖</button><input type="range" id="volumeSlider" class="volume-slider" min="0" max="100" value="85" aria-label="Volume" /></div>
+        <button id="resyncBtn" class="btn btn-quiet btn-xs" title="Synchronize with the room">↻ <span>Sync</span></button>
+        <button id="fullscreenBtn" class="control-btn fullscreen-control" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+      </div>
+
+      <div class="now-playing-bar">
+        <div class="np-info"><span class="np-badge" id="npProviderBadge">READY</span><div class="np-copy"><span class="np-kicker">CURRENTLY ON</span><h2 id="npTitle">Nothing playing yet</h2></div></div>
+        <span class="muted" id="npAddedBy"></span>
+      </div>
+    </section>
+
+    <aside class="sidebar-column" aria-label="Room activity">
+      <div class="sidebar-top"><div><span class="sidebar-kicker">THE LOUNGE</span><h2>Hang out<span>.</span></h2></div><span class="sidebar-live"><i></i> LIVE</span></div>
+      <div class="sidebar-tabs" role="tablist" aria-label="Room panels">
+        <button class="sidebar-tab active" data-panel="chatPanel" role="tab" aria-selected="true"><span>Chat</span></button>
+        <button class="sidebar-tab" data-panel="playlistPanel" role="tab" aria-selected="false"><span>Queue</span><b class="badge-count" id="playlistCount">0</b></button>
+        <button class="sidebar-tab" data-panel="usersPanel" role="tab" aria-selected="false"><span>People</span><b class="badge-count" id="usersTabCount">1</b></button>
+      </div>
+
+      <div id="chatPanel" class="sidebar-panel active" role="tabpanel">
+        <div class="panel-caption"><span>THE CONVERSATION</span><span>MESSAGES APPEAR LIVE</span></div>
+        <div id="chatMessages" class="chat-messages"><div class="empty-state-sm"><span class="empty-chat-icon">✳</span><h3>It’s quiet in here.</h3><p>Break the ice. Send the first message.</p></div></div>
+        <div class="emoji-quickbar"><button type="button" class="emoji-btn" data-emoji="🍿" aria-label="Popcorn">🍿</button><button type="button" class="emoji-btn" data-emoji="😂" aria-label="Laugh">😂</button><button type="button" class="emoji-btn" data-emoji="❤️" aria-label="Heart">❤️</button><button type="button" class="emoji-btn" data-emoji="😭" aria-label="Cry">😭</button><button type="button" class="emoji-btn" data-emoji="🔥" aria-label="Fire">🔥</button><button type="button" class="emoji-btn" data-emoji="✨" aria-label="Sparkles">✨</button></div>
+        <form id="chatForm" class="chat-input-form"><input type="text" id="chatInput" class="input-field" placeholder="Say something…" maxlength="400" autocomplete="off" /><button type="submit" aria-label="Send message">↑</button></form>
+      </div>
+
+      <div id="playlistPanel" class="sidebar-panel" role="tabpanel"><div class="panel-caption"><span>UP NEXT</span><span>SHARED QUEUE</span></div><div id="playlistList" class="playlist-list"><div class="empty-state-sm"><span class="empty-chat-icon">♫</span><h3>The queue is empty.</h3><p>Search for something and add it to the list.</p></div></div></div>
+
+      <div id="usersPanel" class="sidebar-panel" role="tabpanel"><div class="panel-caption"><span>IN THIS ROOM</span><span>YOUR PEOPLE</span></div><ul id="participantsList" class="participants-list"></ul></div>
+      <div class="sidebar-footer"><span class="sidebar-footer-mark">MW</span><span>MADE BY <strong>NEPHYX0</strong></span><span class="footer-glow"></span></div>
+    </aside>
+  </main>
+
+  <div id="celebrationLayer" class="celebration-layer" aria-hidden="true"></div>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/player.js"></script>
+  <script src="/js/chat.js"></script>
+  <script src="/js/room.js"></script>
+</body>
+</html>
